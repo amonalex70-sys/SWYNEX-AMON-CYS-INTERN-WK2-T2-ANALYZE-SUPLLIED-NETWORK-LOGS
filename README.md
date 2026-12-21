@@ -102,3 +102,27 @@ awk -F',' 'NR>1 {print $5}' practice-data.csv | sort | uniq -c
 | Event Types | access_denied: 8, configuration_change: 11, login: 5 | 24 | Configuration changes are most frequent |
 
 **Finding:** The dataset contains 24 records across three assets and three service categories. Configuration-change events and review decisions are the most frequent. These findings establish the baseline for asset-based alert grouping and subsequent false-positive analysis.
+
+## 📊 Step 4: Network Alert Grouping by Asset
+
+Network events were grouped by asset to examine event volume, severity, event types, and security decisions using Linux command-line utilities.
+
+**Commands:**
+```bash
+awk -F',' 'NR>1 {print $2}' practice-data.csv | sort | uniq -c
+awk -F',' 'NR>1 {print $2 "," $4}' practice-data.csv | sort | uniq -c
+awk -F',' 'NR>1 {print $2 "," $5}' practice-data.csv | sort | uniq -c
+awk -F',' 'NR>1 {print $2 "," $6}' practice-data.csv | sort | uniq -c
+awk -F',' 'NR>1 && $4=="high" {print $1 "," $2 "," $3 "," $5 "," $6}' practice-data.csv
+```
+
+**Analysis Results:**
+
+| Asset | Total Events | High | Medium | Low | Access Denied | Configuration Change | Login | Allow | Deny | Review |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| LAB-01 | 8 | 3 | 3 | 2 | 3 | 4 | 1 | 1 | 2 | 5 |
+| LAB-02 | 10 | 4 | 0 | 6 | 4 | 3 | 3 | 5 | 1 | 4 |
+| LAB-03 | 6 | 3 | 1 | 2 | 1 | 4 | 1 | 1 | 2 | 3 |
+| **Total** | **24** | **10** | **4** | **10** | **8** | **11** | **5** | **7** | **5** | **12** |
+
+**Finding:** LAB-02 recorded the highest event volume (10) and high-severity events (4), while LAB-01 had the most review decisions (5). Configuration changes were the most frequent event type (11). These patterns provide a baseline for further false-positive assessment.
