@@ -111,10 +111,11 @@ awk -F',' 'NR>1 {print $5}' practice-data.csv | sort | uniq -c
 
 **Finding:** The dataset contains 24 records across three assets and three service categories. Configuration-change events and review decisions are the most frequent. These findings establish the baseline for asset-based alert grouping and subsequent false-positive analysis.
 
+<img width="1366" height="622" alt="Pratice-data-analysis" src="https://github.com/user-attachments/assets/c175c7b5-7b6f-4d47-9894-c70757640482" />
+
 ## 📊 Step 4: Network Alert Grouping by Asset
 
 Network events were grouped by asset to examine event volume, severity, event types, and security decisions using Linux command-line utilities.
-
 
 **Commands:**
 ```bash
@@ -133,8 +134,6 @@ awk -F',' 'NR>1 {print $2 "," $6}' practice-data.csv | sort | uniq -c
 # Display all high-severity events with their asset, service, event type, and decision
 awk -F',' 'NR>1 && $4=="high" {print $1 "," $2 "," $3 "," $5 "," $6}' practice-data.csv
 ```
-
-
 **Analysis Results:**
 
 | Asset | Total Events | High | Medium | Low | Access Denied | Configuration Change | Login | Allow | Deny | Review |
@@ -145,6 +144,8 @@ awk -F',' 'NR>1 && $4=="high" {print $1 "," $2 "," $3 "," $5 "," $6}' practice-d
 | **Total** | **24** | **10** | **4** | **10** | **8** | **11** | **5** | **7** | **5** | **12** |
 
 **Finding:** LAB-02 recorded the highest event volume (10) and high-severity events (4), while LAB-01 had the most review decisions (5). Configuration changes were the most frequent event type (11). These patterns provide a baseline for further false-positive assessment.
+
+<img width="1366" height="622" alt="Network-logs" src="https://github.com/user-attachments/assets/e444bf05-b423-4e11-b839-b01370609e18" />
 
 ## 🔎 Step 5: False-Positive Identification
 
@@ -171,3 +172,51 @@ awk -F',' 'NR>1 {print $2 "," $5}' practice-data.csv | sort | uniq -c
 | Asset and event-type patterns | Recurring combinations identified | 9 |
 
 **Finding:** Neither of the two tested severity-and-decision combinations produced matching records. Configuration-change events appeared across all three assets, with four occurrences each on LAB-01 and LAB-03. Further examination of review-marked events is required before confirming any false positives.
+
+## 🧪 Step 6: Empty Input Validation
+
+An empty-input test was performed to verify that the analysis correctly identifies a CSV file containing headers but no data records. The original dataset remained unchanged.
+
+**Commands:**
+```bash
+# Create an empty test dataset containing only the header
+head -n 1 practice-data.csv > empty-input.csv
+
+# Verify that the test dataset contains no records
+awk -F',' 'NR>1 {count++} END {if (count==0) print "PASS: No data records found"; else print "FAIL: Records found"}' empty-input.csv
+```
+
+## ⚙️ Step 7: Constraint Violation Validation
+
+Constraint validation was performed to verify that invalid field values are detected while valid security decisions are accepted. A separate test dataset was used to preserve the original input.
+
+**Commands:**
+```bash
+# Create a separate validation dataset
+cp practice-data.csv constraint-test.csv
+
+# Introduce an invalid severity value
+sed -i '2s/,low,/,critical,/' constraint-test.csv
+
+# Validate severity values
+awk -F',' 'NR>1 && $4!="high" && $4!="medium" && $4!="low" {print "FAIL: Invalid severity in " $1 ": " $4; found=1} END {if (!found) print "PASS: All severity values are valid"}' constraint-test.csv
+
+# Validate security decision values, accounting for CRLF line endings
+awk -F',' 'NR>1 {sub(/\r$/, "", $6)} NR>1 && $6!="allow" && $6!="deny" && $6!="review" {print "FAIL: Invalid decision in " $1 ": " $6; found=1} END {if (!found) print "PASS: All decision values are valid"}' constraint-test.csv
+```
+
+**Validation Results:**
+
+| Test | Observed Result | Status |
+|---|---|---|
+| Invalid severity | Detected `critical` in EVENT-0001 | Passed |
+| Valid decisions | Accepted allow, deny, and review | Passed |
+
+**Finding:** The validation successfully detected the invalid severity value. A CRLF line-ending issue was also identified and handled during decision validation, allowing all valid decision values to pass.
+
+**Validation Result:**
+| Test | Expected Result | Observed Result | Status |
+|---|---|---|---|
+| Empty input | No data records detected | PASS: No data records found | Passed |
+
+**Finding:** The validation successfully detected an empty dataset without reporting any records, confirming that the empty-input check works as expected.
