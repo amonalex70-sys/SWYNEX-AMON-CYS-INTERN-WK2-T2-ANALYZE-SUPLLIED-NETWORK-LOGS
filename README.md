@@ -84,13 +84,21 @@ The supplied network logs were examined using Linux command-line utilities (`awk
 
 **Commands:**
 ```bash
+# Identify unique assets
 awk -F',' 'NR>1 {print $2}' practice-data.csv | sort -u
+
+# Identify unique services
 awk -F',' 'NR>1 {print $3}' practice-data.csv | sort -u
+
+# Count events by severity
 awk -F',' 'NR>1 {print $4}' practice-data.csv | sort | uniq -c
+
+# Count events by security decision
 awk -F',' 'NR>1 {print $6}' practice-data.csv | sort | uniq -c
+
+# Count events by event type
 awk -F',' 'NR>1 {print $5}' practice-data.csv | sort | uniq -c
 ```
-
 **Analysis Results:**
 
 | Category | Observed Values | Count | Key Observation |
@@ -107,14 +115,25 @@ awk -F',' 'NR>1 {print $5}' practice-data.csv | sort | uniq -c
 
 Network events were grouped by asset to examine event volume, severity, event types, and security decisions using Linux command-line utilities.
 
+
 **Commands:**
 ```bash
+# Count network events per asset
 awk -F',' 'NR>1 {print $2}' practice-data.csv | sort | uniq -c
+
+# Group events by asset and severity
 awk -F',' 'NR>1 {print $2 "," $4}' practice-data.csv | sort | uniq -c
+
+# Group events by asset and event type
 awk -F',' 'NR>1 {print $2 "," $5}' practice-data.csv | sort | uniq -c
+
+# Group events by asset and security decision
 awk -F',' 'NR>1 {print $2 "," $6}' practice-data.csv | sort | uniq -c
+
+# Display all high-severity events with their asset, service, event type, and decision
 awk -F',' 'NR>1 && $4=="high" {print $1 "," $2 "," $3 "," $5 "," $6}' practice-data.csv
 ```
+
 
 **Analysis Results:**
 
@@ -126,3 +145,29 @@ awk -F',' 'NR>1 && $4=="high" {print $1 "," $2 "," $3 "," $5 "," $6}' practice-d
 | **Total** | **24** | **10** | **4** | **10** | **8** | **11** | **5** | **7** | **5** | **12** |
 
 **Finding:** LAB-02 recorded the highest event volume (10) and high-severity events (4), while LAB-01 had the most review decisions (5). Configuration changes were the most frequent event type (11). These patterns provide a baseline for further false-positive assessment.
+
+## 🔎 Step 5: False-Positive Identification
+
+Potential false-positive patterns were examined by comparing event severity, security decisions, and recurring event types using Linux command-line utilities.
+
+**Commands:**
+```bash
+# Identify high-severity events marked as allowed
+awk -F',' 'NR>1 && $4=="high" && $6=="allow" {print $1 "," $2 "," $3 "," $4 "," $5 "," $6}' practice-data.csv
+
+# Identify low-severity events marked for review
+awk -F',' 'NR>1 && $4=="low" && $6=="review" {print $1 "," $2 "," $3 "," $4 "," $5 "," $6}' practice-data.csv
+
+# Examine recurring asset and event-type patterns
+awk -F',' 'NR>1 {print $2 "," $5}' practice-data.csv | sort | uniq -c
+```
+
+**Analysis Results:**
+
+| Test | Observed Result | Records |
+|---|---|---:|
+| High severity + Allow | No matching records | 0 |
+| Low severity + Review | No matching records | 0 |
+| Asset and event-type patterns | Recurring combinations identified | 9 |
+
+**Finding:** Neither of the two tested severity-and-decision combinations produced matching records. Configuration-change events appeared across all three assets, with four occurrences each on LAB-01 and LAB-03. Further examination of review-marked events is required before confirming any false positives.
