@@ -77,3 +77,28 @@ The data dictionary defines the six fields contained in the practice dataset and
 | `severity` | `low` | Indicates the severity classification of the event. |
 | `event_type` | `access_denied` | Describes the type of network event recorded. |
 | `decision` | `allow` | Records the decision associated with the event. |
+
+## 🔍 Step 3: Initial Data Analysis
+
+The supplied network logs were examined using Linux command-line utilities (`awk`, `sort`, and `uniq`) to identify unique assets, services, severity levels, decisions, and event types without modifying the original dataset.
+
+**Commands:**
+```bash
+awk -F',' 'NR>1 {print $2}' practice-data.csv | sort -u
+awk -F',' 'NR>1 {print $3}' practice-data.csv | sort -u
+awk -F',' 'NR>1 {print $4}' practice-data.csv | sort | uniq -c
+awk -F',' 'NR>1 {print $6}' practice-data.csv | sort | uniq -c
+awk -F',' 'NR>1 {print $5}' practice-data.csv | sort | uniq -c
+```
+
+**Analysis Results:**
+
+| Category | Observed Values | Count | Key Observation |
+|---|---|---:|---|
+| Assets | LAB-01, LAB-02, LAB-03 | 3 | Three distinct laboratory assets |
+| Services | Consultation, Installation, Repair | 3 | Three service categories |
+| Severity | High: 10, Medium: 4, Low: 10 | 24 | High and low have equal counts |
+| Decisions | Allow: 7, Deny: 5, Review: 12 | 24 | Review is the most frequent decision |
+| Event Types | access_denied: 8, configuration_change: 11, login: 5 | 24 | Configuration changes are most frequent |
+
+**Finding:** The dataset contains 24 records across three assets and three service categories. Configuration-change events and review decisions are the most frequent. These findings establish the baseline for asset-based alert grouping and subsequent false-positive analysis.
