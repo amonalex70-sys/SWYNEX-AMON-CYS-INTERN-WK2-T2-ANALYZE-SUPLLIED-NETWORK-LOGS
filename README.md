@@ -173,6 +173,8 @@ awk -F',' 'NR>1 {print $2 "," $5}' practice-data.csv | sort | uniq -c
 
 **Finding:** Neither of the two tested severity-and-decision combinations produced matching records. Configuration-change events appeared across all three assets, with four occurrences each on LAB-01 and LAB-03. Further examination of review-marked events is required before confirming any false positives.
 
+<img width="1366" height="622" alt="False-postive" src="https://github.com/user-attachments/assets/12259867-56dc-4d2f-a7ae-be55cb6e6d5b" />
+
 ## 🧪 Step 6: Empty Input Validation
 
 An empty-input test was performed to verify that the analysis correctly identifies a CSV file containing headers but no data records. The original dataset remained unchanged.
@@ -214,9 +216,3 @@ awk -F',' 'NR>1 {sub(/\r$/, "", $6)} NR>1 && $6!="allow" && $6!="deny" && $6!="r
 
 **Finding:** The validation successfully detected the invalid severity value. A CRLF line-ending issue was also identified and handled during decision validation, allowing all valid decision values to pass.
 
-**Validation Result:**
-| Test | Expected Result | Observed Result | Status |
-|---|---|---|---|
-| Empty input | No data records detected | PASS: No data records found | Passed |
-
-**Finding:** The validation successfully detected an empty dataset without reporting any records, confirming that the empty-input check works as expected.
