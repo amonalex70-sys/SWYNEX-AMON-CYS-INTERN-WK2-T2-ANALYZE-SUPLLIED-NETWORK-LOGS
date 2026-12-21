@@ -216,3 +216,52 @@ awk -F',' 'NR>1 {sub(/\r$/, "", $6)} NR>1 && $6!="allow" && $6!="deny" && $6!="r
 
 **Finding:** The validation successfully detected the invalid severity value. A CRLF line-ending issue was also identified and handled during decision validation, allowing all valid decision values to pass.
 
+## 🐞 Problems Encountered & Solutions
+
+During the analysis, attention was given to preserving the original dataset and handling CSV formatting issues.
+
+**Solution:** The original `practice-data.csv` was preserved, while separate working and test files were used for validation. A CRLF line-ending issue was also identified during security decision validation and handled using `awk` to normalize the field before comparison.
+
+# 💡 What I Learned
+
+Through this project, I gained practical experience in network log analysis and data validation using Linux command-line tools.
+
+The key concepts I learned include:
+
+### 1. CSV Data Analysis
+Using Linux command-line utilities such as `awk`, `sort`, and `uniq` to inspect structured network log data and summarize event patterns.
+
+### 2. Network Event Analysis
+Identifying unique lab assets, services, severity levels, security decisions, and event types from supplied network logs.
+
+### 3. Alert Grouping
+Grouping network events by asset to examine event distribution, recurring patterns, and high-severity activity.
+
+### 4. False-Positive Assessment
+Comparing event severity, security decisions, and recurring event patterns to identify combinations that may require further investigation.
+
+### 5. Data Validation
+Testing empty input and invalid severity values, while verifying that valid security decision values are accepted.
+
+### 6. Data Integrity and Documentation
+Preserving original datasets, using separate test files, and documenting analysis procedures, findings, and validation evidence.
+
+## 🔐 Security & Ethical Use
+
+This project used fictional network log data within a controlled learning environment. No production systems, real organizational data, or unauthorized network activities were involved.
+
+## 🔗 Tools & Resources
+
+- **Kali Linux:** https://www.kali.org/
+- **GNU Awk:** https://www.gnu.org/software/gawk/
+
+## 👤 Author
+
+**Amon Alex**  
+Cybersecurity Student | Electronics & Telecommunications
+
+**LinkedIn:** [Amon Alex](https://www.linkedin.com/in/amon-lowasa-60877a42a/)
+
+## 📌 Project Information
+
+**Program:** Cybersecurity Internship at SWYNEX Technologies | **Week:** 01 | **Task:** Analyze Supplied Network Logs | **Repository:** GitHub
