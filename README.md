@@ -264,4 +264,4 @@ Cybersecurity Student | Electronics & Telecommunications
 
 ## 📌 Project Information
 
-**Program:** Cybersecurity Internship at SWYNEX Technologies | **Week:** 01 | **Task:** Analyze Supplied Network Logs | **Repository:** GitHub
+**Program:** Cybersecurity Internship at SWYNEX Technologies | **Week:** 02 | **Task:** Analyze Supplied Network Logs | **Repository:** GitHub
