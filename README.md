@@ -54,3 +54,26 @@ The scope includes:
 - Data quality assessment and validation.
 - Documentation of assumptions and analysis decisions.
 - Validation evidence and reproducible reporting.
+
+## 📂 Step 1: Input Datasets and Workflow
+
+The project uses three supplied CSV files, each supporting a specific stage of the network log analysis and validation process.
+
+| Dataset | Role | Purpose / Workflow |
+|---|---|---|
+| `practice-data.csv` | Primary input | Provides 24 practice records containing network events for alert analysis and classification. |
+| `data-dictionary.csv` | Reference | Defines the six input fields and guides network event interpretation. |
+| `validation-template.csv` | Testing template | Records validation cases, expected results, observed results, and supporting evidence. |
+
+## 📖 Step 2: Data Dictionary Analysis
+
+The data dictionary defines the six fields contained in the practice dataset and provides examples to guide network log interpretation.
+
+| Field | Example | Description |
+|---|---|---|
+| `event_id` | `EVENT-0001` | Synthetic event identifier; preserve as text. |
+| `asset` | `LAB-02` | Identifies the fictional asset associated with the event. |
+| `service` | `Installation` | Identifies the service associated with the event. |
+| `severity` | `low` | Indicates the severity classification of the event. |
+| `event_type` | `access_denied` | Describes the type of network event recorded. |
+| `decision` | `allow` | Records the decision associated with the event. |
